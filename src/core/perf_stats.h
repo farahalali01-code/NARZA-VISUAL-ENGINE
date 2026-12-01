@@ -23,7 +23,7 @@ public:
     size_t Count() const { return count_; }
     // Last up-to-`maxN` samples in chronological order (for plotting).
     std::vector<float> Recent(size_t maxN) const {
-        size_t n = std::min(maxN, count_);
+        size_t n = (std::min)(maxN, count_);
         std::vector<float> out(n);
         for (size_t i = 0; i < n; ++i) out[i] = static_cast<float>(buf_[(head_ + buf_.size() - n + i) % buf_.size()]);
         return out;
@@ -38,7 +38,7 @@ public:
             double x = buf_[(head_ + buf_.size() - count_ + i) % buf_.size()];
             v.push_back(x);
             sum += x;
-            s.maxMs = std::max(s.maxMs, x);
+            s.maxMs = (std::max)(s.maxMs, x);
         }
         s.samples = count_;
         s.avgMs = sum / count_;
