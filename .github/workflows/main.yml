@@ -1,0 +1,47 @@
+
+name: NARZA Visual Engine - Windows x64
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    name: Build NARZA x64
+    runs-on: windows-2022
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v6.0.3
+
+      - name: Configure x64 Release
+        run: cmake -S . -B build -A x64 -DNARZA_BUILD_TESTS=ON
+
+      - name: Build NARZA
+        run: cmake --build build --config Release --parallel
+
+      - name: Run core tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Verify output
+        shell: pwsh
+        run: |
+          $asi = "build/package/NARZA.asi"
+          if (!(Test-Path $asi)) {
+            Write-Error "NARZA.asi was not generated."
+            exit 1
+          }
+          Get-Item $asi | Format-List FullName, Length
+
+      - name: Upload NARZA package
+        uses: actions/upload-artifact@v4
+        with:
+          name: NARZA_VISUAL_ENGINE_0.2.1_Windows_x64
+          path: build/package/
+          if-no-files-found: error
+          retention-days: 14
